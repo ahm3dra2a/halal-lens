@@ -1,5 +1,7 @@
 from datetime import date
+import io
 import pytest
+from PIL import Image
 from halal_lens import classifier, explain, vision
 from halal_lens.demo import load_samples
 
@@ -81,6 +83,24 @@ def test_vision_normalize_handles_fences_and_garbage():
     assert out["certification"]["status"] == "unclear" and out["expiry"]["date"] is None
     with pytest.raises(Exception):
         vision.normalize("not json")
+
+
+@pytest.mark.parametrize("image_format", ["PNG", "JPEG"])
+def test_validate_image_accepts_png_jpeg_and_reencodes_without_trailing_payload(image_format):
+    source = io.BytesIO()
+    Image.new("RGB", (12, 12), "white").save(source, format=image_format)
+    cleaned = vision.validate_image(source.getvalue() + b"<script>ignored</script>")
+    assert b"<script>" not in cleaned
+    with Image.open(io.BytesIO(cleaned)) as result:
+        assert result.format == "JPEG"
+        assert result.size == (12, 12)
+
+
+def test_validate_image_rejects_oversized_and_non_image_payloads():
+    with pytest.raises(vision.LabelReadError, match="1 MB"):
+        vision.validate_image(b"x" * (vision.MAX_IMAGE_BYTES + 1))
+    with pytest.raises(vision.LabelReadError, match="valid, safe"):
+        vision.validate_image(b"\x89PNG\r\n\x1a\n<script>alert(1)</script>")
 
 def test_read_label_without_key_raises_instead_of_inventing_a_result():
     with pytest.raises(vision.LabelReadError):

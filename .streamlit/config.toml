@@ -12,7 +12,7 @@ paddingTop = "2rem"
 paddingBottom = "2rem"
 
 [server]
-maxUploadSize = 8
+maxUploadSize = 1
 
 [client]
 toolbarMode = "minimal"

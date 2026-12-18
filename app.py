@@ -74,9 +74,16 @@ if S.screen == "upload":
                 "Product market (optional)", options=[None, *COUNTRIES], index=0, key="market_code",
                 format_func=lambda code: "Select a market" if code is None else f"{COUNTRIES[code]} ({code})",
             )
-            up = st.file_uploader("Product label photo", type=["png", "jpg", "jpeg", "webp"], key=f"up{S.up_key}")
+            up = st.file_uploader(
+                "Product label photo", type=["png", "jpg", "jpeg"], max_upload_size=1,
+                key=f"up{S.up_key}",
+            )
             if up:
-                start("file", {"image": up.getvalue(), "gtin": gtin, "market": market})
+                try:
+                    safe_image = vision.validate_image(up.getvalue())
+                    start("file", {"image": safe_image, "gtin": gtin, "market": market})
+                except LabelReadError as exc:
+                    st.error(str(exc))
         with note_col:
             st.subheader("What the result means")
             st.write("Ingredient flags come from the local reference list. A logo is detected from the photo, not checked against a live certifier registry.")
