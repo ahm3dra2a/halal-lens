@@ -2,7 +2,7 @@
 
 Upload a food-label photo to review visible ingredients, certification marks, and expiry information. Results are an AI-assisted first check, not a religious ruling or a product certification.
 
-Photo uploads are limited to 1 MB and PNG/JPG/JPEG. The app verifies the decoded image format and dimensions, then re-encodes it before sending it to the selected AI provider; this discards metadata and trailing non-image payloads.
+Take a label photo directly in the app or choose an existing image. Photo inputs are limited to 1 MB and PNG/JPG/JPEG. The app verifies the decoded image format and dimensions, then re-encodes it before sending it to the selected AI provider; this discards metadata and trailing non-image payloads.
 
 **Stack:** Streamlit · Groq or Gemini · ChromaDB · local starter reference list
 

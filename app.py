@@ -74,13 +74,19 @@ if S.screen == "upload":
                 "Product market (optional)", options=[None, *COUNTRIES], index=0, key="market_code",
                 format_func=lambda code: "Select a market" if code is None else f"{COUNTRIES[code]} ({code})",
             )
-            up = st.file_uploader(
-                "Product label photo", type=["png", "jpg", "jpeg"], max_upload_size=1,
-                key=f"up{S.up_key}",
+            photo_source = st.segmented_control(
+                "Photo source", ["Camera", "Upload file"], default="Camera", key=f"photo_source_{S.up_key}",
             )
-            if up:
+            if photo_source == "Camera":
+                photo = st.camera_input("Take a label photo", key=f"camera_{S.up_key}", resolution="720p")
+            else:
+                photo = st.file_uploader(
+                    "Product label photo", type=["png", "jpg", "jpeg"], max_upload_size=1,
+                    key=f"up{S.up_key}",
+                )
+            if photo:
                 try:
-                    safe_image = vision.validate_image(up.getvalue())
+                    safe_image = vision.validate_image(photo.getvalue())
                     start("file", {"image": safe_image, "gtin": gtin, "market": market})
                 except LabelReadError as exc:
                     st.error(str(exc))
