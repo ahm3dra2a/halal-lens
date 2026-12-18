@@ -1,0 +1,18 @@
+[theme]
+primaryColor = "#176B4D"
+backgroundColor = "#F8FAF8"
+secondaryBackgroundColor = "#EEF3EF"
+textColor = "#1F3028"
+borderColor = "#D6E0D9"
+base = "light"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+baseRadius = "small"
+buttonRadius = "small"
+paddingTop = "2rem"
+paddingBottom = "2rem"
+
+[server]
+maxUploadSize = 8
+
+[client]
+toolbarMode = "minimal"

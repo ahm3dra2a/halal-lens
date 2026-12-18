@@ -1,0 +1,420 @@
+{
+ "_meta": {
+    "title": "Halal Lens starter knowledge base",
+    "review_status": "unreviewed",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "jurisdiction": null,
+    "warning": "Starter hypotheses only. No entry has source citations or qualified review. Do not use this file to make public product claims until reviewed.",
+    "required_review_fields": ["source_title", "source_url", "jurisdiction", "reviewed_by", "reviewed_at", "rationale"],
+  "statuses": [
+   "haram",
+   "doubtful",
+   "generally_ok"
+  ]
+ },
+ "entries": [
+  {
+   "id": "pork",
+   "name": "Pork / pig derivatives",
+   "status": "haram",
+   "note": "Pork and all pig-derived ingredients are prohibited.",
+   "aliases": [
+    "pork",
+    "pig",
+    "porcine",
+    "swine",
+    "bacon",
+    "ham",
+    "lard",
+    "pork fat",
+    "pork gelatin",
+    "porcine gelatin"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "alcohol",
+   "name": "Alcohol",
+   "status": "haram",
+   "note": "Added alcohol (including wine, beer, spirits and cooking wine) is not permissible.",
+   "aliases": [
+    "alcohol",
+    "ethanol",
+    "ethyl alcohol",
+    "wine",
+    "beer",
+    "rum",
+    "brandy",
+    "whisky",
+    "whiskey",
+    "liquor",
+    "sake",
+    "mirin",
+    "cooking wine"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "carmine",
+   "name": "Carmine / cochineal",
+  "status": "doubtful",
+  "note": "Carmine is derived from cochineal insects. Views differ; check the applicable scholar or certifier standard.",
+   "aliases": [
+    "carmine",
+    "cochineal",
+    "carminic acid"
+   ],
+   "e_numbers": [
+    "E120"
+   ]
+  },
+  {
+   "id": "pepsin",
+   "name": "Pepsin",
+   "status": "haram",
+   "note": "Enzyme usually extracted from pig stomachs unless the source is stated as halal.",
+   "aliases": [
+    "pepsin"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "blood",
+   "name": "Blood / blood plasma",
+   "status": "haram",
+   "note": "Blood and blood products are prohibited.",
+   "aliases": [
+    "blood",
+    "blood plasma",
+    "plasma protein"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "gelatin",
+   "name": "Gelatin",
+   "status": "doubtful",
+   "note": "Can come from pork, beef or fish. The source is usually not stated on the label.",
+   "aliases": [
+    "gelatin",
+    "gelatine"
+   ],
+   "e_numbers": [
+    "E441"
+   ],
+   "safe_if": "bovine|beef|fish|halal|plant|vegetable"
+  },
+  {
+   "id": "mono_diglycerides",
+   "name": "Mono- and diglycerides (E471)",
+   "status": "doubtful",
+   "note": "Fatty-acid emulsifier that can be made from plant or animal (including pork) fat.",
+   "aliases": [
+    "mono and diglycerides",
+    "mono- and diglycerides",
+    "monoglycerides",
+    "diglycerides",
+    "mono-diglycerides"
+   ],
+   "e_numbers": [
+    "E471"
+   ]
+  },
+  {
+   "id": "e472",
+   "name": "E472 emulsifiers",
+   "status": "doubtful",
+   "note": "Esters of E471. Fatty acid source can be plant or animal.",
+   "aliases": [
+    "esters of mono and diglycerides"
+   ],
+   "e_numbers": [
+    "E472"
+   ]
+  },
+  {
+   "id": "e481",
+   "name": "Stearoyl lactylates (E481/E482)",
+   "status": "doubtful",
+   "note": "Made from fatty acids that may be animal-derived.",
+   "aliases": [
+    "sodium stearoyl lactylate",
+    "calcium stearoyl lactylate"
+   ],
+   "e_numbers": [
+    "E481",
+    "E482",
+    "E491",
+    "E492"
+   ]
+  },
+  {
+   "id": "glycerol",
+   "name": "Glycerol / glycerine (E422)",
+   "status": "doubtful",
+   "note": "Can be made from animal fat or plant oils.",
+   "aliases": [
+    "glycerol",
+    "glycerine",
+    "glycerin"
+   ],
+   "e_numbers": [
+    "E422"
+   ]
+  },
+  {
+   "id": "cysteine",
+   "name": "L-cysteine (E920)",
+   "status": "doubtful",
+   "note": "Sometimes made from animal hair or feathers.",
+   "aliases": [
+    "l-cysteine",
+    "cysteine"
+   ],
+   "e_numbers": [
+    "E920"
+   ]
+  },
+  {
+   "id": "rennet",
+   "name": "Rennet / lipase",
+   "status": "doubtful",
+   "note": "Cheese enzymes that may come from animal sources, sometimes non-halal slaughtered.",
+   "aliases": [
+    "rennet",
+    "lipase",
+    "animal rennet"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "shellac",
+   "name": "Shellac (E904)",
+   "status": "doubtful",
+   "note": "Insect secretion used as a glaze. Scholars differ on its status.",
+   "aliases": [
+    "shellac",
+    "confectioner's glaze"
+   ],
+   "e_numbers": [
+    "E904"
+   ]
+  },
+  {
+   "id": "flavour_enhancers",
+   "name": "Inosinates (E627, E631, E635)",
+   "status": "doubtful",
+   "note": "Flavour enhancers that can be made from meat, fish or plants.",
+   "aliases": [
+    "disodium inosinate",
+    "disodium guanylate"
+   ],
+   "e_numbers": [
+    "E627",
+    "E630",
+    "E631",
+    "E635"
+   ]
+  },
+  {
+   "id": "stearic",
+   "name": "Stearic acid / magnesium stearate (E570, E572)",
+   "status": "doubtful",
+   "note": "Fatty acids that can come from animal fat.",
+   "aliases": [
+    "stearic acid",
+    "magnesium stearate"
+   ],
+   "e_numbers": [
+    "E570",
+    "E572"
+   ]
+  },
+  {
+   "id": "bone",
+   "name": "Bone phosphate (E542)",
+   "status": "doubtful",
+   "note": "Made from animal bones. Source and slaughter method unknown.",
+   "aliases": [
+    "bone phosphate",
+    "edible bone phosphate"
+   ],
+   "e_numbers": [
+    "E542"
+   ]
+  },
+  {
+   "id": "animal_fat",
+   "name": "Unspecified animal fat / tallow",
+   "status": "doubtful",
+   "note": "Animal fat with no stated source may be from non-halal animals.",
+   "aliases": [
+    "tallow",
+    "animal fat",
+    "animal shortening",
+    "shortening"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "meat",
+   "name": "Meat / poultry",
+   "status": "doubtful",
+   "note": "Meat must come from halal-slaughtered animals. Always verify certification.",
+   "aliases": [
+    "beef",
+    "chicken",
+    "lamb",
+    "mutton",
+    "meat",
+    "turkey",
+    "duck",
+    "veal"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "natural_flavour",
+   "name": "Natural / artificial flavouring",
+   "status": "doubtful",
+   "note": "Flavourings can use alcohol as a carrier solvent. Source is not stated.",
+   "aliases": [
+    "natural flavouring",
+    "natural flavoring",
+    "natural flavour",
+    "natural flavor",
+    "flavouring",
+    "flavoring",
+    "artificial flavour"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "vanilla_extract",
+   "name": "Vanilla extract",
+   "status": "doubtful",
+   "note": "Traditional vanilla extract is made with alcohol.",
+   "aliases": [
+    "vanilla extract"
+   ],
+   "e_numbers": []
+  },
+  {
+   "id": "lecithin",
+   "name": "Lecithin (E322)",
+   "status": "generally_ok",
+   "note": "Usually from soy or sunflower, which is generally permissible.",
+   "aliases": [
+    "soy lecithin",
+    "sunflower lecithin",
+    "lecithin"
+   ],
+   "e_numbers": [
+    "E322"
+   ]
+  },
+  {
+   "id": "citric",
+   "name": "Citric acid (E330)",
+   "status": "generally_ok",
+   "note": "Produced by fermentation. Generally permissible.",
+   "aliases": [
+    "citric acid"
+   ],
+   "e_numbers": [
+    "E330"
+   ]
+  },
+  {
+   "id": "ascorbic",
+   "name": "Ascorbic acid (E300)",
+   "status": "generally_ok",
+   "note": "Vitamin C. Generally permissible.",
+   "aliases": [
+    "ascorbic acid",
+    "vitamin c"
+   ],
+   "e_numbers": [
+    "E300"
+   ]
+  },
+  {
+   "id": "bicarb",
+   "name": "Sodium bicarbonate / raising agents (E500)",
+   "status": "generally_ok",
+   "note": "Mineral raising agent. Generally permissible.",
+   "aliases": [
+    "sodium bicarbonate",
+    "baking soda",
+    "raising agent"
+   ],
+   "e_numbers": [
+    "E500",
+    "E501"
+   ]
+  },
+  {
+   "id": "pectin",
+   "name": "Pectin (E440)",
+   "status": "generally_ok",
+   "note": "Plant-derived gelling agent. Generally permissible.",
+   "aliases": [
+    "pectin"
+   ],
+   "e_numbers": [
+    "E440"
+   ]
+  },
+  {
+   "id": "gums",
+   "name": "Plant gums (E412, E415, E407, E406)",
+   "status": "generally_ok",
+   "note": "Plant, seaweed or fermentation derived thickeners.",
+   "aliases": [
+    "guar gum",
+    "xanthan gum",
+    "carrageenan",
+    "agar",
+    "locust bean gum"
+   ],
+   "e_numbers": [
+    "E412",
+    "E415",
+    "E407",
+    "E406",
+    "E410"
+   ]
+  },
+  {
+   "id": "riboflavin",
+   "name": "Riboflavin / carotenes (E101, E160)",
+   "status": "generally_ok",
+   "note": "Colours from plant or synthetic sources.",
+   "aliases": [
+    "riboflavin",
+    "beta-carotene",
+    "annatto",
+    "paprika extract"
+   ],
+   "e_numbers": [
+    "E101",
+    "E160"
+   ]
+  },
+  {
+   "id": "benzoate",
+   "name": "Sodium benzoate / sorbates (E211, E202)",
+   "status": "generally_ok",
+   "note": "Synthetic preservatives. Generally permissible.",
+   "aliases": [
+    "sodium benzoate",
+    "potassium sorbate"
+   ],
+   "e_numbers": [
+    "E211",
+    "E202"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+.env
+.chroma/
+data/*.sqlite3
+data/*.sqlite3-*
+assets/samples/*.png
+assets/samples/*.jpg
+assets/samples/*.jpeg
+assets/samples/*.webp
+assets/samples/*.json
+reference image.png
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

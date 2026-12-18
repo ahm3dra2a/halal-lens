@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Halal Lens mark</title>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="#176B4D"/>
+  <circle cx="42" cy="41" r="22" fill="none" stroke="#E3C778" stroke-width="6"/>
+  <path d="M58 58 76 76" fill="none" stroke="#E3C778" stroke-width="8" stroke-linecap="round"/>
+  <path d="M42 54c-10-8-10-17 0-27 10 10 10 19 0 27Z" fill="#F8FAF8"/>
+  <path d="M42 51c2-7 6-12 12-16" fill="none" stroke="#176B4D" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

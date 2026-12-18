@@ -1,0 +1,21 @@
+{
+ "name": "Choco Crunch Biscuits",
+ "extraction": {
+  "ingredients": [
+   "Wheat flour",
+   "Sugar",
+   "Palm oil",
+   "Cocoa powder",
+   "Soy lecithin (E322)",
+   "Salt",
+   "Raising agent (E500)"
+  ],
+  "certification": {
+   "status": "present",
+   "body": "JAKIM"
+  },
+  "expiry": {
+   "date": "+240d"
+  }
+ }
+}

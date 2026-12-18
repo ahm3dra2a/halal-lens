@@ -1,0 +1,20 @@
+{
+ "name": "Creamy Yogurt Dessert",
+ "extraction": {
+  "ingredients": [
+   "Milk",
+   "Sugar",
+   "Gelatin",
+   "Emulsifier (E471)",
+   "Strawberry puree",
+   "Live cultures"
+  ],
+  "certification": {
+   "status": "missing",
+   "body": null
+  },
+  "expiry": {
+   "date": "+12d"
+  }
+ }
+}

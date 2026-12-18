@@ -1,0 +1,20 @@
+{
+ "name": "Fruity Gummy Bears",
+ "extraction": {
+  "ingredients": [
+   "Sugar",
+   "Glucose syrup",
+   "Pork gelatin",
+   "Citric acid",
+   "Carmine (E120)",
+   "Natural flavouring"
+  ],
+  "certification": {
+   "status": "missing",
+   "body": null
+  },
+  "expiry": {
+   "date": "+120d"
+  }
+ }
+}
