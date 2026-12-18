@@ -1,76 +1,115 @@
-# Halal Lens release roadmap
+# Halal Lens production release plan
 
-This is a proposed 10–14 week path to a limited production launch. It assumes one initial launch market and access to qualified halal reviewers. Without those, the schedule extends; the app must remain an explicitly experimental label reader.
+**Readiness decision: not production-ready.** This repository is a working prototype with useful fail-closed behavior, provider selection, image sanitation, CI tests, and a review-gated product evidence store. It does not yet have qualified, sourced halal rules, live certificate authentication, measured real-world classification accuracy, or a verified durable production database. Do not market the current result as a halal certification or authoritative religious ruling.
 
-## Phase 0: scope and baseline (weeks 1–2)
+The schedule below is a realistic **14–22 week estimate for one launch market**, assuming qualified reviewers and a product owner are available. It is not a commitment: data access, authority review, and false-safe evaluation are the critical path. “All regions” is a later program of market-by-market launches, not one global toggle.
 
-- Pick the first country/market, language set, target certifiers, and the religious authority or standards the product will represent.
-- Recruit at least two qualified reviewers and agree on how disagreements are represented. Halal status is not a universal binary across all authorities.
-- Freeze public-facing claims. Keep the current starter list marked unreviewed and the result language at `Likely halal`, `Needs review`, `Unverified`, or `Avoid`.
-- Create a versioned gold set of real package labels with product variant, market, image, human-transcribed ingredients, visible mark, expiry, adjudicated evidence, and reviewer notes.
-- Establish baseline field-level OCR, ingredient-match precision/recall, abstention rate, and critical false-safe rate before tuning.
+## Current flaws and risks
 
-**Exit gate:** signed scope, documented annotation policy, independent reviewers assigned, and a reproducible baseline evaluation set.
+| Priority | Current gap | User/product risk | Required closure |
+|---|---|---|---|
+| P0 | `data/halal_knowledge.json` is explicitly unreviewed and has no per-entry citations, jurisdiction, or reviewer sign-off. Some entries express source-dependent or disputed issues as a single status. | A correct label read can still produce an unsupported halal/haram implication. | Qualified review, primary citations, jurisdictional interpretation, disagreement representation, and a versioned release dataset. |
+| P0 | `TRUSTED_CERTS` and OCR decide whether a known logo name appears. There is no check of the actual product, certificate number/scope, manufacturer site, market, or current validity. | A printed, copied, expired, or irrelevant logo can support `Likely halal`. | Verify exact product/certificate through an official registry or a documented manual process. Until then, do not treat logo detection as product certification. |
+| P0 | The country selector only keys product records. Ingredient rules and accepted certifiers are not region-specific. | The UI suggests worldwide support that the classifier does not provide. | Launch one defined market first; require local authority approval and source coverage before enabling each additional market. |
+| P0 | There is no adjudicated real-label benchmark. Current tests primarily exercise synthetic/demo inputs and mocked providers. OCR returns no per-field confidence or correction flow. | False-safe rate, OCR failure rate, and actual Lay's/variant behavior are unknown. | Build a licensed, reviewer-adjudicated, held-out corpus; measure OCR and classification separately; abstain on consequential uncertainty. |
+| P1 | The Chroma collection rebuild check compares only document count. Same-count edits to aliases or names can leave persisted vectors stale. | RAG can retrieve old candidates after knowledge-base updates. | Store a dataset/embedder content hash and rebuild or migrate the index when it changes. Add a same-count-change regression test. |
+| P1 | The product store creates tables with `create_all`, but has no migrations, health/readiness check, backup/restore process, review queue, or deletion/retention tooling. Local `.env` currently has no `PRODUCT_DATABASE_URL`. | Supabase is not verified as connected; schema changes and evidence recovery are uncontrolled. | Provision managed PostgreSQL, add migrations, connection health checks, backups/restore tests, retention/deletion policy, and operational ownership. |
+| P1 | Anyone with a barcode/market can submit pending evidence to configured PostgreSQL. There is no authentication, rate limiting, abuse control, or moderator UI; approvals happen through a maintainer import script. | Spam, database growth, and unreviewed data-management burden. | Keep submissions off until abuse controls and a protected review workflow exist; never promote submissions automatically into RAG. |
+| P1 | Product lookup is not an automatic manufacturer/certifier website integration. It reads only manually imported records; the database does not currently hold certificate scope/status evidence. | Users may expect an entered barcode to search official records when it cannot. | Define source-specific integrations/permissions and evidence schemas. Clearly show “no verified record” when no exact result exists. |
+| P1 | Groq/Gemini calls send image content to the selected provider. There is no complete production privacy/retention notice, model-change evaluation, per-user cost limit, or cross-provider fallback. | Privacy, cost, rate-limit, and model-regression exposure. | Approve disclosure/retention, set quotas and timeouts, record model versions, monitor failures, and rerun the gold set on changes. |
+| P2 | `requirements.txt` uses open-ended minimum versions; CI currently runs one Python version and tests only. | Dependency/API drift can break deployment or introduce vulnerable packages. | Pin or lock a tested dependency set, define supported Python/Streamlit versions, and add security/dependency checks. |
+| P2 | The remote Dev Container starts Streamlit with CORS and XSRF protections disabled. | Risky defaults if that server is exposed or reused outside its intended Codespaces context. | Remove those overrides and verify the normal protected configuration. |
+| P2 | Camera capture depends on browser permission and can produce an image above the 1 MB limit. | Capture may be rejected on some devices; users need clear retake/compression guidance. | Test representative phones/browsers and resize client-side or provide explicit quality/size guidance without weakening server checks. |
 
-## Phase 1: reviewed ingredient evidence (weeks 2–5)
+## Release phases
 
-- Review every existing entry with qualified reviewers; remove unsupported rules and mark disputed interpretations as disputed instead of forcing a single status.
-- Add source and decision provenance to every entry: source title and URL, quoted/traceable evidence, jurisdiction or standard, reviewer, review date, rationale, confidence, and next review date.
-- Separate ingredient identity from source questions: for example, distinguish generic gelatin from verified fish, plant, or halal-slaughtered sources.
-- Add missing high-impact categories only when supported by primary evidence: processing aids, enzymes, carriers/solvents, flavorings, emulsifiers, animal-derived vitamins, and multilingual aliases/transliterations.
-- Version the dataset, validate required metadata in CI, and retain an audit trail for status changes.
+### Phase 0: scope, governance, and freeze (weeks 1–2)
 
-**Exit gate:** no entry can be marked reviewed without complete provenance; disputed items produce `Needs review`; qualified reviewers sign off the initial market-specific dataset.
+- Choose the first country, supported languages, target certifier(s), religious authority/standard, and exact meaning of every verdict.
+- Recruit two qualified independent reviewers and an adjudicator. Define how disagreements, unknown sources, and updates are handled.
+- Keep production promotion disabled. Show a clearly experimental label-reader experience until later gates pass.
+- Establish privacy ownership, product owner, engineering owner, halal-data owner, support contact, and incident decision-maker.
 
-## Phase 2: certification evidence (weeks 4–7)
+**Exit gate:** signed market/authority scope, review policy, privacy data-flow map, and written verdict definitions. If no authority/reviewer is available, remain a label-reading tool and do not give halal-status conclusions.
 
-- Build a certifier directory by market from primary certifier sources. Confirm each registry's current URL, terms, coverage, and whether machine access is permitted; do not scrape or infer permission.
-- Verify exact product/variant, manufacturer/site, certificate scope, issuer, market, and validity dates. A logo detected in a photo is only a visual signal, never proof of current certification.
-- Add a manual verification path when a certifier has no reliable searchable registry. Store the source, retrieval time, and reviewer for each check.
-- Add a refresh and expiry policy so stale certificate evidence becomes `Unverified` rather than silently remaining valid.
+### Phase 1: evidence model and reviewed knowledge base (weeks 2–6)
 
-Potential primary-source starting points to validate during this phase: [IFANCA](https://ifanca.org/), [HMC](https://halalhmc.org/), [JAKIM's halal portal](https://www.halal.gov.my/), and [SANHA](https://sanha.org.za/). These links are leads, not evidence that any specific product is certified.
+- Redesign each ingredient record to include identity/aliases, source-dependent conditions, status by named standard/jurisdiction, primary source title/URL, traceable rationale, reviewer(s), review date, version, confidence/limitations, and review expiry.
+- Separate chemical/additive identity from halal interpretation. WHO JECFA and Codex GSFA can support identity, specifications, or permitted-use research; they do **not** certify an ingredient halal. Halal conclusions must cite the relevant competent authority/certifier and reviewer rationale.
+- Review every current entry; remove unsupported aliases/rules and represent disagreements explicitly rather than flattening them into one universal status.
+- Add CI validation that rejects a production dataset missing required provenance or containing an unreviewed entry marked production-eligible.
+- Keep source and dataset versions attached to every result so a changed outcome can be explained and reproduced.
 
-**Exit gate:** a documented, auditable verification path for every certifier supported at launch, including a safe manual fallback.
+**Exit gate:** reviewers sign off the complete first-market dataset; every production-eligible entry has complete provenance; disputed/unknown cases abstain or show `Needs review`.
 
-## Phase 3: classification and label quality (weeks 6–9)
+### Phase 2: classifier and OCR evidence qualification (weeks 4–9)
 
-- Measure the image reader separately from the rule engine. Preserve OCR uncertainty, ingredient ordering, qualifiers, nested ingredients, and the original label text for reviewer comparison.
-- Add retake guidance and a manual correction/review step for low-confidence or consequential fields. Never turn unreadable text into an empty-but-clean ingredient list.
-- Add a product-specific result path using barcode/GTIN plus market and package version; do not classify by brand name alone. Products and recipes vary by country and over time.
-- Test adversarial and common labels, including potato chips with simple potato/oil/salt lists, flavored products, E120, E441, E471, mixed certifier signals, Arabic/Urdu, glare, small print, and old packaging.
-- Keep exact matching high-precision. Fuzzy/AI matches must not independently assert `haram` or `Likely halal`; unresolved consequential matches abstain.
+- Build a consented/licensed gold set of real package photos with exact GTIN, market, package/version/date, human transcription, certifier evidence, field-level OCR labels, and adjudicated decision/rationale. Keep training/tuning and held-out evaluation sets separate.
+- Score vision extraction separately from ingredient identity matching and halal rules. Add per-field confidence, user correction/retake for consequential fields, ingredient ordering/qualifiers, nested ingredients, and explicit source uncertainty.
+- Freeze a high-risk challenge set: plain and flavored potato chips (including multiple Lay's country variants), E120, E441, E471, gelatin sources, enzymes, flavor carriers, explicit haram ingredients, misleading logos, unreadable labels, and Arabic/Urdu.
+- Add an evaluation report to CI for every model, prompt, knowledge, and rule change. Define numeric acceptance thresholds with reviewers before tuning; publish measured false-positive, false-negative, abstention, and OCR metrics, not just aggregate accuracy.
+- Preserve the conservative distinction between `Unverified` and `Needs review`. A missing logo alone is not ingredient evidence; a detected logo alone is not certification evidence.
 
-**Exit gate:** on a held-out, reviewer-adjudicated set, no critical explicit-haram case is returned as `Likely halal`; matching and OCR meet thresholds agreed in Phase 0; all uncertainty routes are exercised in automated tests.
+**Exit gate:** reviewers approve the held-out results; no high-risk challenge item is incorrectly returned as `Likely halal`; uncertainty and unreadability reliably abstain; no model or data update ships without regression results.
 
-## Phase 4: privacy, security, and operations (weeks 8–11)
+### Phase 3: official product/certificate evidence by market (weeks 6–11)
 
-- Publish what image/text is sent to Groq or Gemini, retention behavior, regional processing, and deletion policy. Collect only what is needed and make image retention opt-in.
-- Keep API keys server-side, move production secrets to the deployment secret manager, add key rotation, and never log secrets or raw label photos by default.
-- Add provider timeouts, rate-limit handling, retry/backoff, cost limits, provider health metrics, and a tested fallback that never upgrades confidence when a provider fails.
-- Add structured audit events for dataset version, model/provider, evidence IDs, verdict, and abstention reason without sensitive image contents.
-- Complete dependency/security review, accessibility review, backup/restore test, incident response runbook, and rollback plan.
+- For the first market, map official certifier registries and manufacturer product sources. Confirm access terms, scope, coverage, rate limits, and whether an API exists; do not scrape without permission.
+- A manufacturer ingredient list can verify label/product facts, not halal status. A certifier source must establish the exact company/site/product scope, certificate ID, market, effective/expiry dates, and current status.
+- Match product by GTIN plus market and package/version. Handle reformulations and stale/missing records by returning `Unverified`, not reusing an approximate brand match.
+- Add source URL, retrieval time, record version, and validity period to every lookup result. Provide an auditable manual-review path where no permitted reliable API exists.
+- Treat each new country as a separate readiness gate with local reviewer sign-off. Do not claim global coverage because a country appears in the selector.
 
-**Exit gate:** privacy notice and retention controls approved; secrets and rate limits tested; monitoring, rollback, and incident ownership assigned.
+**Exit gate:** exact-match verification works for each advertised certifier/market; source freshness and outage behavior are tested; the UI names the source and its verification timestamp.
 
-## Phase 5: limited pilot and launch decision (weeks 12–14)
+### Phase 4: production data platform and security (weeks 8–13)
 
-- Pilot in one market with a small invited cohort. Show evidence and uncertainty, collect corrections with consent, and route disagreements to reviewers.
-- Review false positives and false negatives weekly. Pause the pilot if any critical false-safe pattern, stale certification result, or systematic OCR failure appears.
-- Re-run the gold set after every model, prompt, rule, or reference-data change. Keep model outputs and rule decisions versioned for reproducibility.
-- Launch only after reviewer sign-off, held-out acceptance gates, privacy/security gates, support ownership, and a public issue/correction path are all met.
+- Provision Supabase PostgreSQL with least-privilege credentials, SSL, migrations, backups, restore test, monitoring, and documented retention/deletion. Verify the Cloud secret with a startup/readiness check that never prints credentials.
+- Add schema migrations instead of relying on `create_all`; make database outages degrade to `Unverified`/disabled product lookup without crashing the scan.
+- Before enabling user evidence submissions, add authentication or abuse controls, rate limits, queue moderation, reviewer audit trail, data deletion, and a way to reject/report content. Keep contributed data out of RAG until a qualified approval step.
+- Test image upload/camera paths, 1 MB limit, decoder/resource limits, provider timeouts, quota exhaustion, errors, secret rotation, and no-sensitive-data logging.
+- Publish provider data handling, image retention/deletion, consent, privacy notice, support, and correction/appeal paths. Complete dependency scanning and fix the Dev Container CORS/XSRF overrides.
 
-**Exit gate:** written launch approval from product, engineering, privacy/security, and the qualified halal review owners. Otherwise remain in pilot or revert to label-reading-only mode.
+**Exit gate:** verified durable database connection and restore; migrations pass from empty and previous schema; submissions are protected; privacy/security owners sign off; provider outages never increase confidence.
 
-## Data to add before production
+### Phase 5: internal release and limited pilot (weeks 12–18)
 
-1. A reviewed ingredient taxonomy with aliases, E-numbers, source-dependent conditions, jurisdiction/standard, primary citations, reviewer identity, version, confidence, and review date.
-2. A product and certification evidence store keyed by GTIN, product variant, manufacturer/site, market, certifier, certificate scope/number, validity interval, evidence URL, and last-checked timestamp.
-3. A disagreement model for differing certifier/scholar positions; do not flatten differences into one universal `halal` or `haram` label.
-4. A labeled evaluation corpus with original images, transcribed text, confidence/quality labels, adjudication notes, package-market identity, and a clear license/consent record.
-5. A correction and audit workflow that can retract stale evidence, explain why a result changed, and ship reviewed updates without losing history.
-6. Separate food-safety and dietary attributes (expiry, allergens, vegan/vegetarian) from halal reasoning so that one is not presented as evidence for another.
+- Run a staff-only release against the frozen evaluation set and real camera/browser/device matrix.
+- Pilot with a small invited group in the single approved market. Log evidence IDs, rule/model/dataset versions, status, and abstention reason without retaining raw photos unless separately consented.
+- Review every reported false-safe and disputed case. Pause the pilot for any critical false-safe pattern, expired/incorrect certificate, systematic OCR issue, data leak, or unresolved source mismatch.
+- Measure real-world correction rate, abstention rate, provider cost/latency/error rate, product-record match rate, and support burden. Do not optimize the UI by suppressing uncertainty.
 
-## Release principle
+**Exit gate:** written approval from engineering, product, privacy/security, and the qualified halal review owners; runbook, rollback, support, and data-correction owner are active.
 
-The product succeeds by being trustworthy about what it cannot establish. An accurate `Unverified` result is preferable to a confident but unsupported answer. The current repository is a useful prototype, not a production-ready or religiously certified service.
+### Phase 6: public launch and regional expansion (weeks 18–22+)
+
+- Launch only for the market, language, certifiers, and product categories that passed the earlier gates. Make exclusions visible.
+- Roll out gradually with a kill switch for a provider, dataset version, certifier integration, or verdict class.
+- Expand one market at a time: local review, source mapping, translated ingredient aliases, local gold set, performance gate, then explicit product coverage claim.
+
+**Exit gate:** launch metrics stay within pre-agreed thresholds for the full pilot window; no unresolved critical incident; each new market has its own reviewer and evidence sign-off.
+
+## First implementation backlog
+
+1. **P0, halal-data owners:** select the first market and authority; stop describing the existing starter list as trusted/production data.
+2. **P0, data/engineering:** add per-entry provenance and review status validation; create a frozen benchmark and reviewer workflow.
+3. **P0, classifier:** prevent OCR logo-name presence from satisfying a product-level certification requirement; until registry evidence exists, keep results unverified or explicitly provisional.
+4. **P0, ML/engineering:** add OCR confidence/correction and versioned regression evaluation, especially for product variants and high-risk ingredients.
+5. **P1, platform:** provision Supabase, verify connectivity, add migrations, health check, safe DB-outage behavior, backups, and deletion/retention.
+6. **P1, product/security:** protect or disable public submissions until authenticated moderation, rate limiting, and consent/retention controls are implemented.
+7. **P1, RAG:** hash/version indexed content and rebuild Chroma when source data changes even if the document count is unchanged.
+8. **P2, release engineering:** lock dependencies, broaden CI, add dependency/security scanning, and remove unsafe Dev Container flags.
+
+## Production go/no-go checklist
+
+- [ ] One launch market and governing authority are named; qualified reviewers have signed the policy and dataset.
+- [ ] Every production rule is sourced, reviewed, versioned, and jurisdiction-scoped; no unreviewed starter entry can produce a production-safe result.
+- [ ] Held-out OCR/classifier evaluation and high-risk challenge results meet reviewer-approved thresholds.
+- [ ] A logo is not mistaken for an authenticated current certificate; exact product/market/scope and source freshness are checked or the result abstains.
+- [ ] Supabase is verified, migrations and restore are tested, access is least-privilege, and DB outages fail safely.
+- [ ] Public submissions are protected, moderated, deletable, and cannot train or change RAG without review.
+- [ ] Privacy, provider data handling, image retention, support/appeals, incident response, monitoring, and rollback are ready.
+- [ ] CI evaluates unit, UI, knowledge-schema, and frozen benchmark tests for the supported Python/Streamlit versions.
+- [ ] Product claims and coverage statements match the markets and evidence sources actually supported.
+
+**No-go today:** the knowledge base is unreviewed, certificate marks are not authenticated, no real-label benchmark exists, the region selector is not region-specific policy, and no Supabase connection is configured in the local environment. A production launch should wait for the P0 gates above.
