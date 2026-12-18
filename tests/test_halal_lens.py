@@ -102,6 +102,18 @@ def test_validate_image_rejects_oversized_and_non_image_payloads():
     with pytest.raises(vision.LabelReadError, match="valid, safe"):
         vision.validate_image(b"\x89PNG\r\n\x1a\n<script>alert(1)</script>")
 
+
+def test_validate_image_accepts_mpo_jpeg_and_keeps_primary_frame():
+    primary = Image.new("RGB", (12, 12), "red")
+    secondary = Image.new("RGB", (12, 12), "blue")
+    source = io.BytesIO()
+    primary.save(source, format="MPO", save_all=True, append_images=[secondary])
+
+    cleaned = vision.validate_image(source.getvalue())
+    with Image.open(io.BytesIO(cleaned)) as result:
+        assert result.format == "JPEG"
+        assert getattr(result, "n_frames", 1) == 1
+
 def test_read_label_without_key_raises_instead_of_inventing_a_result():
     with pytest.raises(vision.LabelReadError):
         vision.read_label(b"x" * 10)

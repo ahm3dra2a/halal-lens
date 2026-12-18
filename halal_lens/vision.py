@@ -18,7 +18,7 @@ Use "unclear" for a logo you cannot identify. Ingredients may be in English, Ara
 
 MAX_IMAGE_BYTES = 1_048_576
 MAX_IMAGE_PIXELS = 25_000_000
-ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG"}
+ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG", "MPO"}
 
 
 def validate_image(image_bytes: bytes) -> bytes:
@@ -30,11 +30,16 @@ def validate_image(image_bytes: bytes) -> bytes:
     try:
         with Image.open(io.BytesIO(image_bytes)) as image:
             if image.format not in ALLOWED_IMAGE_FORMATS:
-                raise LabelReadError("Only PNG, JPG, and JPEG images are accepted.")
+                detected = image.format or "unknown"
+                raise LabelReadError(f"Only PNG, JPG, and JPEG images are accepted (detected {detected}).")
+            if image.format == "MPO":
+                image.seek(0)
             if image.width < 1 or image.height < 1 or image.width * image.height > MAX_IMAGE_PIXELS:
                 raise LabelReadError("Image dimensions are too large to process safely.")
             image.verify()
         with Image.open(io.BytesIO(image_bytes)) as image:
+            if image.format == "MPO":
+                image.seek(0)
             image.load()
             clean = ImageOps.exif_transpose(image).convert("RGB")
             output = io.BytesIO()
