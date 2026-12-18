@@ -114,6 +114,16 @@ def test_validate_image_accepts_mpo_jpeg_and_keeps_primary_frame():
         assert result.format == "JPEG"
         assert getattr(result, "n_frames", 1) == 1
 
+
+def test_validate_image_accepts_avif_and_reencodes_to_jpeg():
+    source = io.BytesIO()
+    Image.new("RGB", (12, 12), "green").save(source, format="AVIF")
+
+    cleaned = vision.validate_image(source.getvalue())
+    with Image.open(io.BytesIO(cleaned)) as result:
+        assert result.format == "JPEG"
+        assert result.size == (12, 12)
+
 def test_read_label_without_key_raises_instead_of_inventing_a_result():
     with pytest.raises(vision.LabelReadError):
         vision.read_label(b"x" * 10)
@@ -272,6 +282,73 @@ def test_gemini_provider_returns_generated_text(monkeypatch):
     assert text == '{"ok": true}'
     assert calls["request"]["model"] == config.GEMINI_TEXT_MODEL
     assert calls["request"]["config"]["response_mime_type"] == "application/json"
+
+
+def test_groq_rate_limit_retries_same_request_with_gemini(monkeypatch):
+    from halal_lens import ai_client, config
+
+    monkeypatch.setattr(config, "GROQ_API_KEY", "groq-key")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "gemini-key")
+    ai_client.select_provider("groq")
+    ai_client.reset_usage()
+    attempts = []
+
+    def groq_rate_limited(kind, messages, image_bytes, timeout, temperature, json_mode):
+        attempts.append(("groq", kind, image_bytes))
+        raise RuntimeError("429 Too Many Requests: rate_limit_exceeded")
+
+    def gemini_fallback(kind, messages, image_bytes, timeout, temperature, json_mode):
+        attempts.append(("gemini", kind, image_bytes))
+        return '{"ingredients": ["Sugar"]}'
+
+    monkeypatch.setattr(ai_client, "_groq_complete", groq_rate_limited)
+    monkeypatch.setattr(ai_client, "_gemini_complete", gemini_fallback)
+    try:
+        response = ai_client.complete("vision", [{"role": "user", "content": "read"}], image_bytes=b"jpeg")
+        assert response == '{"ingredients": ["Sugar"]}'
+        assert [attempt[0] for attempt in attempts] == ["groq", "gemini"]
+        assert attempts[0][1:] == attempts[1][1:]
+        assert ai_client.last_provider() == "gemini"
+        assert ai_client.used_providers() == ("gemini",)
+    finally:
+        ai_client._provider_context.set(None)
+        ai_client._last_provider_context.set(None)
+
+
+def test_groq_non_rate_limit_error_does_not_fallback(monkeypatch):
+    from halal_lens import ai_client, config
+
+    monkeypatch.setattr(config, "GROQ_API_KEY", "groq-key")
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "gemini-key")
+    ai_client.select_provider("groq")
+
+    def groq_auth_error(*args):
+        raise RuntimeError("401 invalid API key")
+
+    def unexpected_fallback(*args):
+        raise AssertionError("Gemini must not mask a Groq authentication error")
+
+    monkeypatch.setattr(ai_client, "_groq_complete", groq_auth_error)
+    monkeypatch.setattr(ai_client, "_gemini_complete", unexpected_fallback)
+    try:
+        with pytest.raises(RuntimeError, match="401"):
+            ai_client.complete("text", [{"role": "user", "content": "check"}])
+    finally:
+        ai_client._provider_context.set(None)
+        ai_client._last_provider_context.set(None)
+
+
+def test_label_read_records_the_provider_used_after_fallback(monkeypatch):
+    from halal_lens import ai_client, config
+
+    monkeypatch.setattr(config, "GROQ_API_KEY", "groq-key")
+    monkeypatch.setattr(ai_client, "complete", lambda *args, **kwargs: '{"ingredients": ["Sugar"]}')
+    monkeypatch.setattr(ai_client, "last_provider", lambda: "gemini")
+    source = io.BytesIO()
+    Image.new("RGB", (12, 12), "white").save(source, format="JPEG")
+
+    result = vision.read_label(source.getvalue())
+    assert result["source"] == "gemini"
 
 
 def test_provider_choice_is_isolated_by_execution_context(monkeypatch):

@@ -2,7 +2,7 @@
 
 Upload a food-label photo to review visible ingredients, certification marks, and expiry information. Results are an AI-assisted first check, not a religious ruling or a product certification.
 
-Take a label photo directly in the app or choose an existing image. Photo inputs are limited to 1 MB and PNG/JPG/JPEG. The app verifies the decoded image format and dimensions, then re-encodes it before sending it to the selected AI provider; this discards metadata and trailing non-image payloads.
+Take a label photo directly in the app or choose an existing image. Photo inputs are limited to 1 MB and PNG/JPG/JPEG/AVIF. The app verifies the decoded image format and dimensions, then re-encodes it before sending it to the selected AI provider; this discards metadata and trailing non-image payloads.
 
 **Stack:** Streamlit · Groq or Gemini · ChromaDB · local starter reference list
 
@@ -17,6 +17,8 @@ python -m pytest
 ```
 
 Select `AI_PROVIDER=groq` or `AI_PROVIDER=gemini` in `.env`, then set the matching `GROQ_API_KEY` or `GEMINI_API_KEY`. Gemini uses `GEMINI_VISION_MODEL` and `GEMINI_TEXT_MODEL`; Groq models are auto-detected unless overridden. Restart Streamlit after changing `.env`.
+
+When Groq returns a rate-limit (HTTP 429) error and `GEMINI_API_KEY` is configured, that request automatically retries with Gemini. Authentication and other errors are reported rather than silently switched.
 
 Users can switch providers from the **AI provider** button in the app. The selector uses server-side keys configured by the operator; users do not enter or share API keys. For Streamlit Community Cloud, add `GROQ_API_KEY` and `GEMINI_API_KEY` in the app's Secrets settings.
 

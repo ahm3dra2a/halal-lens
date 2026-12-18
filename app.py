@@ -81,7 +81,7 @@ if S.screen == "upload":
                 photo = st.camera_input("Take a label photo", key=f"camera_{S.up_key}", resolution="720p")
             else:
                 photo = st.file_uploader(
-                    "Product label photo", type=["png", "jpg", "jpeg"], max_upload_size=1,
+                    "Product label photo", type=["png", "jpg", "jpeg", "avif"], max_upload_size=1,
                     key=f"up{S.up_key}",
                 )
             if photo:
@@ -110,6 +110,7 @@ elif S.screen == "loading":
     with st.spinner(" "):
         t0 = time.time()
         try:
+            ai_client.reset_usage()
             gtin = market = None
             product_record = None
             if kind == "sample":
@@ -135,7 +136,8 @@ elif S.screen == "loading":
             res = classifier.analyze(extraction, get_kb())                         # RAG + rules (fails closed)
             res["reason"], res["reason_source"] = explain.write_reason(res)     # Groq LLM (grounded) or template
             res.update(source=read["source"], product=read["product_name"], image=image, placeholder=read["placeholder"],
-                       extraction=read["extraction"], gtin=gtin, market=market, product_record=product_record)
+                       extraction=read["extraction"], gtin=gtin, market=market, product_record=product_record,
+                       providers_used=ai_client.used_providers())
             S.observation_saved = False
             S.result, S.screen = res, "result"
         except LabelReadError as exc:
@@ -183,6 +185,8 @@ else:
 
     if r["facts"]["ai_error"]:
         st.warning(f"AI ingredient check was unavailable, so this result is cautious. ({r['facts']['ai_error'][:160]})")
+    if r.get("providers_used"):
+        st.caption("AI provider used: " + ", ".join(provider.title() for provider in r["providers_used"]))
     with st.expander("Ingredient evidence"):
         if not r["findings"]:
             st.write("No ingredient matched a reference entry.")
