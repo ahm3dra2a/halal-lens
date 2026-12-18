@@ -56,6 +56,8 @@ Optional barcode/market fields can match a reviewed manufacturer ingredient reco
 
 For Supabase, create a PostgreSQL project and add its pooled connection URL under `PRODUCT_DATABASE_URL` in Streamlit Cloud Secrets, using the SQLAlchemy driver prefix `postgresql+psycopg://` and `sslmode=require`. Keep the connection string and model keys out of GitHub.
 
+See [the Streamlit Community Cloud deployment guide](docs/DEPLOYMENT.md) for the setup steps and current launch-scope limitations.
+
 ## Team workflow
 - `main` is always demo-ready; work on `feat/<name>` branches and open Pull Requests.
 - Never commit `.env` (git-ignored).
