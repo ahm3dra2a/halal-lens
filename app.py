@@ -18,16 +18,20 @@ S.setdefault("up_key", 0)
 S.setdefault("error", None)
 S.setdefault("provider_choice", config.AI_PROVIDER.title())
 S.setdefault("observation_saved", False)
+S.setdefault("dark_mode", True)
 if S.provider_choice not in ("Groq", "Gemini"):
     S.provider_choice = "Groq"
 
+ui.apply_theme(S.dark_mode)
+
 with st.container(horizontal=True, vertical_alignment="center"):
     st.image("assets/halal-lens-mark.svg", width=54, alt="Halal Lens inspection mark")
-    st.markdown("## Halal Lens")
+    st.markdown("### Halal Lens")
     with st.popover("AI provider", icon=":material/tune:"):
         st.segmented_control("Choose provider", ["Groq", "Gemini"], key="provider_choice")
         selected = S.provider_choice.lower()
         st.caption("Ready" if ai_client.configured(selected) else "Not configured for this app")
+    st.toggle("Dark mode", key="dark_mode")
 
 ai_client.select_provider(S.provider_choice.lower())
 SAMPLES = load_samples()
@@ -64,11 +68,16 @@ st.caption("Ingredient evidence and certification signals, kept separate.")
 
 # ------------------------------------------------------------------ screen 1
 if S.screen == "upload":
+    with st.container(key="hero"):
+        st.caption("AI-POWERED FOOD LABEL SCANNER")
+        st.title("Know what's in your food.")
+        st.write("Scan a label for ingredient flags, certification signals, and expiry details.")
+
     with st.container(border=True):
         upload_col, note_col = st.columns([1.5, 0.8], vertical_alignment="center")
         with upload_col:
-            st.title("Check a food label")
-            st.write("Start with a clear photo of the ingredients and any certification mark.")
+            st.subheader("Start a scan")
+            st.write("Take a clear photo of the ingredients and any certification mark.")
             gtin = st.text_input("Barcode (optional)", max_chars=14, key="gtin")
             market = st.selectbox(
                 "Product market (optional)", options=[None, *COUNTRIES], index=0, key="market_code",
@@ -91,11 +100,14 @@ if S.screen == "upload":
                 except LabelReadError as exc:
                     st.error(str(exc))
         with note_col:
-            st.subheader("What the result means")
+            st.subheader("How it works")
+            st.markdown("**01 · Read the label**  \nAI extracts visible ingredients and dates.")
+            st.markdown("**02 · Check the evidence**  \nRules compare ingredients with the local reference list.")
+            st.markdown("**03 · Review the result**  \nUncertain matches stay cautious and visible.")
             st.write("Ingredient flags come from the local reference list. A logo is detected from the photo, not checked against a live certifier registry.")
             st.caption("First-pass information only; not a religious ruling.")
 
-    st.subheader("Try a sample")
+    st.subheader("Explore a sample scan")
     for col, d in zip(st.columns(3), SAMPLES):
         with col.container(border=True):
             st.image(str(d["image"]), width="stretch", alt=f"Sample package for {d['name']}")
