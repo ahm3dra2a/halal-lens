@@ -18,20 +18,20 @@ Use "unclear" for a logo you cannot identify. Ingredients may be in English, Ara
 
 MAX_IMAGE_BYTES = 1_048_576
 MAX_IMAGE_PIXELS = 25_000_000
-ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG", "MPO", "AVIF"}
+ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG", "MPO", "AVIF", "WEBP"}
 
 
 def validate_image(image_bytes: bytes) -> bytes:
     """Validate file size and decoded format, then strip metadata/trailing payloads by re-encoding."""
     if not isinstance(image_bytes, bytes) or not image_bytes:
-        raise LabelReadError("Choose a non-empty PNG, JPG, or AVIF image.")
+        raise LabelReadError("Choose a non-empty PNG, JPG, WebP, or AVIF image.")
     if len(image_bytes) > MAX_IMAGE_BYTES:
         raise LabelReadError("Image must be 1 MB or smaller.")
     try:
         with Image.open(io.BytesIO(image_bytes)) as image:
             if image.format not in ALLOWED_IMAGE_FORMATS:
                 detected = image.format or "unknown"
-                raise LabelReadError(f"Only PNG, JPG, JPEG, and AVIF images are accepted (detected {detected}).")
+                raise LabelReadError(f"Only PNG, JPG, WebP, and AVIF images are accepted (detected {detected}).")
             if image.format == "MPO":
                 image.seek(0)
             if image.width < 1 or image.height < 1 or image.width * image.height > MAX_IMAGE_PIXELS:
@@ -48,7 +48,7 @@ def validate_image(image_bytes: bytes) -> bytes:
     except LabelReadError:
         raise
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
-        raise LabelReadError("The uploaded file is not a valid, safe PNG, JPG, or AVIF image.") from exc
+        raise LabelReadError("The uploaded file is not a valid, safe PNG, JPG, WebP, or AVIF image.") from exc
 
 
 def shrink(image_bytes: bytes, max_side=1400) -> bytes:

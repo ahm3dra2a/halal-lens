@@ -1,5 +1,5 @@
 streamlit>=1.50
-groq>=0.13
+requests>=2.31
 google-genai>=1.0
 chromadb>=0.5
 sqlalchemy>=2.0
@@ -8,3 +8,4 @@ pycountry>=24.6
 pillow>=11.3
 python-dotenv>=1.0
 pytest>=8
+streamlit-cookies-controller==0.0.4

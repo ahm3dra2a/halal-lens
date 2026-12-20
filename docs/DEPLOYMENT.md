@@ -11,9 +11,13 @@ AI_PROVIDER = "groq"
 GROQ_API_KEY = "enter-in-Streamlit-secrets"
 GEMINI_API_KEY = "enter-in-Streamlit-secrets"
 PRODUCT_DATABASE_URL = "postgresql+psycopg://..."
+HALAL_LENS_QA_IMAGE_RETENTION = "false"
+HALAL_LENS_QA_IMAGE_LIMIT = "10"
 ```
 
-Only one model key is required to scan labels; the in-app provider button reports whether the selected provider is configured. Both may be configured to let users switch. `PRODUCT_DATABASE_URL` is required for persistent product evidence and consent-based submissions. Without a PostgreSQL URL, the app uses local SQLite for development and disables submissions; Community Cloud local storage is not durable.
+Only one model key is required. Groq is tried first and Gemini takes over automatically on Groq 403/429/5xx or timeouts (set `AI_PROVIDER = "gemini"` to reverse the order); `GEMINI_VISION_MODEL` is optional and `gemini-2.5-flash` should not be used (retired). `PRODUCT_DATABASE_URL` stores per-browser history, the image-hash cache, the ingredient status history and QA photos; plain `postgresql://` URLs are accepted, and Supabase's pooled string works. The session cookie (`halal_lens_sid`) is written by the app and gets the `Secure` flag automatically on HTTPS. QA photo retention is off by default and bounded by `HALAL_LENS_QA_IMAGE_LIMIT`; turn it on only in a controlled QA deployment. Without a PostgreSQL URL the app uses local SQLite; Community Cloud local storage is not durable, so history and QA photos disappear on redeploy.
+
+Community Cloud shows apps inside a wrapper page. The Back/Forward fix was verified on a direct Streamlit URL; re-test it once on the deployed `*.streamlit.app` address.
 
 ## Create the app
 

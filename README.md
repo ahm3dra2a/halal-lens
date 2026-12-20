@@ -2,7 +2,7 @@
 
 Upload a food-label photo to review visible ingredients, certification marks, and expiry information. Results are an AI-assisted first check, not a religious ruling or a product certification.
 
-Take a label photo directly in the app or choose an existing image. Photo inputs are limited to 1 MB and PNG/JPG/JPEG/AVIF. The app verifies the decoded image format and dimensions, then re-encodes it before sending it to the selected AI provider; this discards metadata and trailing non-image payloads.
+Take a label photo directly in the app or choose an existing image. Photo inputs are limited to 10 MB and PNG/JPG/JPEG/WebP/AVIF. The app verifies the decoded image format and dimensions, then re-encodes it before sending it to the selected AI provider; this discards metadata and trailing non-image payloads.
 
 **Stack:** Streamlit · Groq or Gemini · ChromaDB · local starter reference list
 
@@ -16,11 +16,11 @@ streamlit run app.py
 python -m pytest
 ```
 
-Select `AI_PROVIDER=groq` or `AI_PROVIDER=gemini` in `.env`, then set the matching `GROQ_API_KEY` or `GEMINI_API_KEY`. Gemini uses `GEMINI_VISION_MODEL` and `GEMINI_TEXT_MODEL`; Groq models are auto-detected unless overridden. Restart Streamlit after changing `.env`.
+Set `GROQ_API_KEY` and/or `GEMINI_API_KEY` in `.env`. Choose Groq or Gemini as the preferred provider in the sidebar; the other configured provider is used as a fallback. `AI_PROVIDER=groq` or `AI_PROVIDER=gemini` sets the initial preference. Gemini uses `GEMINI_VISION_MODEL` and `GEMINI_TEXT_MODEL`; Groq models are auto-detected unless overridden. Restart Streamlit after changing `.env`.
 
 When Groq returns a rate-limit (HTTP 429) error and `GEMINI_API_KEY` is configured, that request automatically retries with Gemini. Authentication and other errors are reported rather than silently switched.
 
-Users can switch providers from the **AI provider** button in the app. The selector uses server-side keys configured by the operator; users do not enter or share API keys. For Streamlit Community Cloud, add `GROQ_API_KEY` and `GEMINI_API_KEY` in the app's Secrets settings.
+Users can choose the preferred provider in the sidebar. The app uses server-side keys configured by the operator; users do not enter or share API keys. For Streamlit Community Cloud, add `GROQ_API_KEY` and `GEMINI_API_KEY` in the app's Secrets settings.
 
 Without a key, the saved fictional samples still work. New label photos require the configured provider. Ingredient vectors are generated locally; photos and label text are sent to the selected AI provider for analysis.
 
@@ -53,7 +53,7 @@ photo ─► Groq or Gemini Vision (reads label → JSON: ingredients, mark, exp
 - AI failures never produce invented ingredient results. The reference data is currently unreviewed and may miss ingredients or encode differences between certifiers and scholarly opinions.
 
 ## Knowledge base status
-`data/halal_knowledge.json` is an unreviewed starter list with no per-entry source citations. It is not certified data and must not support public halal claims. The current detector recognizes configured certifier names in OCR; it does not verify certification scope, product, manufacturer, market, or current validity. See [the release roadmap](docs/RELEASE_ROADMAP.md) for the required review and launch gates.
+`data/halal_knowledge.json` is an unreviewed starter list with no per-entry source citations. The About tab lists exact regulatory reference URLs used for technical identity and additive-use context; those are not halal rulings and do not source every classification. The list is not certified data and must not support public halal claims. The current detector recognizes configured certifier names in OCR; it does not verify certification scope, product, manufacturer, market, or current validity. See [the release roadmap](docs/RELEASE_ROADMAP.md) for the required review and launch gates.
 
 ## Product evidence database
 Optional barcode/market fields can match a reviewed manufacturer ingredient record. The market selector uses ISO 3166-1 country codes. New label submissions are saved only with user consent and remain pending; they do not train the classifier or enter RAG until a maintainer verifies the exact product and source. Import reviewed records with `python scripts/import_reviewed_product.py path/to/reviewed-product.json`. Local development defaults to SQLite. Streamlit Cloud needs a managed PostgreSQL database configured as the `PRODUCT_DATABASE_URL` secret for durable evidence; do not rely on the app's local filesystem for production records. Official manufacturer pages are not queried by arbitrary URL because there is no universal product API; records must be sourced and reviewed explicitly.

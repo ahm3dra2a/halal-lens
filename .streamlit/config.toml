@@ -1,18 +1,26 @@
+# Keep maxUploadSize (MB) equal to HALAL_LENS_MAX_UPLOAD_MB in app.py (default 10).
+# Streamlit's own default is 200 MB, far too large for a label photo.
+[server]
+maxUploadSize = 10
+
 [theme]
-primaryColor = "#176B4D"
-backgroundColor = "#F8FAF8"
-secondaryBackgroundColor = "#EEF3EF"
-textColor = "#1F3028"
-borderColor = "#D6E0D9"
-base = "light"
-font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
-baseRadius = "small"
-buttonRadius = "small"
-paddingTop = "2rem"
+font = "sans-serif"
+baseRadius = "medium"
+paddingTop = "1.2rem"
 paddingBottom = "2rem"
 
-[server]
-maxUploadSize = 1
+[theme.light]
+primaryColor = "#0b5d3b"
+backgroundColor = "#f5f7f2"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#14231b"
+borderColor = "#d7dfd7"
+linkColor = "#176b4d"
 
-[client]
-toolbarMode = "minimal"
+[theme.dark]
+primaryColor = "#0b5d3b"
+backgroundColor = "#101713"
+secondaryBackgroundColor = "#19231c"
+textColor = "#edf5ef"
+borderColor = "#354038"
+linkColor = "#8bd8ad"

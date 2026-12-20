@@ -184,7 +184,8 @@ def test_plain_ingredients_unaffected_by_ai_failure(kb):
 
 # ---------------- groq model discovery (fake client, no network) ----------------
 def test_groq_chat_skips_unavailable_model(monkeypatch):
-    import types, groq
+    import types
+    groq = pytest.importorskip("groq")
     from halal_lens import config, groq_client
     config.GROQ_API_KEY = "fake"; config.GROQ_TEXT_MODEL = "llama-3.3-70b-versatile"
     groq_client.available_models.cache_clear(); groq_client._working.clear()
@@ -208,6 +209,7 @@ def test_groq_chat_skips_unavailable_model(monkeypatch):
         config.GROQ_API_KEY = ""; config.GROQ_TEXT_MODEL = ""; groq_client.available_models.cache_clear()
 
 def test_groq_chat_gives_readable_error_when_nothing_works(monkeypatch):
+    pytest.importorskip("groq")
     import groq
     from halal_lens import config, groq_client
     config.GROQ_API_KEY = "fake"; groq_client.available_models.cache_clear(); groq_client._working.clear()
@@ -233,7 +235,8 @@ def test_samples_fall_back_to_placeholders_and_resolve_relative_dates():
 
 
 def test_vision_candidates_find_current_models_and_fall_back_to_everything(monkeypatch):
-    import types, groq
+    import types
+    groq = pytest.importorskip("groq")
     from halal_lens import config, groq_client
     config.GROQ_API_KEY = "fake"
     def with_models(ids):
